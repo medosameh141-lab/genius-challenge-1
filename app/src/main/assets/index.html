@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#090d1b">
+<title>تحدي العباقرة</title>
+<style>
+:root{--bg:#090d1b;--panel:#111a2d;--gold:#f3c75b;--muted:#aab4c8;--white:#f8f7f2;--green:#42c98a;--red:#f06c75}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at top,#17213b 0,#090d1b 55%);color:var(--white);font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;min-height:100vh}
+.wrap{max-width:520px;margin:auto;padding:22px 16px 36px}.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:24px}.brand{font-weight:900;color:var(--gold);font-size:19px}.coins{background:#1b2540;border:1px solid #4a3e22;border-radius:20px;padding:8px 13px;color:var(--gold);font-weight:800}
+.hero{text-align:center;padding:24px 10px 18px}.logo{width:84px;height:84px;margin:0 auto 14px;border:2px solid var(--gold);border-radius:26px;display:grid;place-items:center;font-size:42px;box-shadow:0 0 28px #f3c75b22}.hero h1{font-size:29px;margin:0 0 7px}.hero p{color:var(--muted);margin:0}
+.panel{background:linear-gradient(145deg,#151f35,#101729);border:1px solid #293653;border-radius:22px;padding:18px;margin:14px 0;box-shadow:0 12px 30px #0003}
+.section-title{font-weight:850;margin:0 0 13px;font-size:17px}.categories{display:grid;grid-template-columns:1fr 1fr;gap:10px}.cat{border:1px solid #34415c;background:#17223a;color:white;border-radius:15px;padding:14px 10px;font-size:15px;font-weight:750;cursor:pointer}.cat span{display:block;font-size:24px;margin-bottom:5px}.cat:active,.answer:active,.primary:active{transform:scale(.98)}
+.primary{width:100%;border:0;border-radius:15px;background:linear-gradient(90deg,#f0bd48,#ffdc83);color:#17130a;font-size:17px;font-weight:900;padding:15px;cursor:pointer;margin-top:10px}
+.secondary{width:100%;border:1px solid #4b5873;border-radius:15px;background:transparent;color:#dce4f3;font-size:15px;font-weight:750;padding:13px;cursor:pointer;margin-top:9px}
+.hidden{display:none!important}.meta{display:flex;justify-content:space-between;color:var(--muted);font-size:13px;margin-bottom:13px}.progress{height:7px;background:#26324b;border-radius:8px;overflow:hidden;margin-bottom:20px}.bar{height:100%;width:0;background:var(--gold);transition:width .25s}
+.question{font-size:21px;line-height:1.6;font-weight:850;margin:10px 0 20px}.answers{display:grid;gap:10px}.answer{background:#1a2740;border:1px solid #35435e;border-radius:14px;padding:14px;text-align:right;color:white;font-size:16px;font-weight:700;cursor:pointer}.answer.correct{border-color:var(--green);background:#12382f}.answer.wrong{border-color:var(--red);background:#3a202b}.answer:disabled{cursor:default}
+.feedback{text-align:center;min-height:28px;margin:13px 0 0;font-weight:800}.gold{color:var(--gold)}.result{text-align:center}.score{font-size:44px;color:var(--gold);font-weight:950;margin:10px}.small{color:var(--muted);font-size:13px;line-height:1.7}.footer{text-align:center;color:#78849b;font-size:12px;margin-top:22px}
+</style>
+</head>
+<body>
+<div class="wrap">
+ <div class="top"><div class="brand">✦ GENIUS CHALLENGE</div><div class="coins">🪙 <b id="coins">0</b></div></div>
+ <section id="home">
+  <div class="hero"><div class="logo">🧠</div><h1>تحدي العباقرة</h1><p>اختبر معلوماتك… واجمع النقاط واثبت إنك الأذكى!</p></div>
+  <div class="panel"><h2 class="section-title">اختار مجال التحدي</h2>
+   <div class="categories">
+    <button class="cat" onclick="start('عام')"><span>🌍</span>معلومات عامة</button>
+    <button class="cat" onclick="start('ديني')"><span>🕌</span>أسئلة دينية</button>
+    <button class="cat" onclick="start('تاريخ')"><span>🏛️</span>تاريخ</button>
+    <button class="cat" onclick="start('رياضة')"><span>⚽</span>رياضة</button>
+   </div>
+   <button class="primary" onclick="start('مختلط')">ابدأ تحدي مختلط</button>
+  </div>
+  <div class="panel"><h2 class="section-title">🏆 طريقة اللعب</h2><div class="small">• جاوب على 10 أسئلة في كل جولة.<br>• كل إجابة صحيحة = 10 نقاط وعملة ذهبية.<br>• اختار الإجابة الصح قبل ما تكمل للسؤال التالي.</div></div>
+ </section>
+ <section id="game" class="hidden">
+  <div class="meta"><span id="categoryLabel">التحدي</span><span>السؤال <b id="number">1</b> / 10</span></div>
+  <div class="progress"><div class="bar" id="bar"></div></div>
+  <div class="panel"><div class="question" id="question"></div><div class="answers" id="answers"></div><div class="feedback" id="feedback"></div></div>
+  <button class="primary hidden" id="next" onclick="nextQuestion()">السؤال التالي ←</button>
+  <button class="secondary" onclick="goHome()">إنهاء الجولة</button>
+ </section>
+ <section id="result" class="hidden">
+  <div class="panel result"><div style="font-size:48px">🏆</div><h2>خلصت التحدي!</h2><div class="score" id="finalScore">0</div><div>نقطة</div><p id="resultText" class="small"></p><button class="primary" onclick="start('مختلط')">العب جولة جديدة</button><button class="secondary" onclick="goHome()">الصفحة الرئيسية</button></div>
+ </section>
+ <div class="footer">نسخة تجريبية أولى • تحدي العباقرة</div>
+</div>
+<script>
+const bank=[
+['عام','ما عاصمة مصر؟',['القاهرة','الإسكندرية','الجيزة','الأقصر'],0],
+['عام','كم عدد ألوان قوس قزح؟',['خمسة','ستة','سبعة','ثمانية'],2],
+['عام','ما أكبر كوكب في المجموعة الشمسية؟',['الأرض','المشتري','زحل','المريخ'],1],
+['عام','ما الحيوان المعروف بسفينة الصحراء؟',['الحصان','الجمل','الفيل','الغزال'],1],
+['عام','ما الغاز الذي تمتصه النباتات؟',['الأكسجين','النيتروجين','ثاني أكسيد الكربون','الهيدروجين'],2],
+['ديني','كم عدد أركان الإسلام؟',['أربعة','خمسة','ستة','سبعة'],1],
+['ديني','ما السورة التي تُسمى قلب القرآن؟',['البقرة','يس','الرحمن','الملك'],1],
+['ديني','كم عدد الصلوات المفروضة في اليوم؟',['ثلاث','أربع','خمس','ست'],2],
+['ديني','ما أول شهر في السنة الهجرية؟',['رمضان','محرم','شوال','رجب'],1],
+['ديني','من هو خاتم الأنبياء؟',['موسى عليه السلام','عيسى عليه السلام','محمد ﷺ','إبراهيم عليه السلام'],2],
+['تاريخ','من بنى الأهرامات؟',['الرومان','المصريون القدماء','الإغريق','الفرس'],1],
+['تاريخ','في أي قارة تقع مصر؟',['آسيا فقط','أوروبا','أفريقيا','أمريكا'],2],
+['تاريخ','من القائد الذي حرر القدس عام 1187م؟',['صلاح الدين الأيوبي','طارق بن زياد','عمرو بن العاص','قطز'],0],
+['تاريخ','ما اسم الكتابة المصرية القديمة؟',['المسمارية','الهيروغليفية','اللاتينية','السريانية'],1],
+['تاريخ','أين قامت الحضارة السومرية؟',['بلاد الرافدين','وادي النيل','الصين','اليونان'],0],
+['رياضة','كم لاعبًا في فريق كرة القدم داخل الملعب؟',['9','10','11','12'],2],
+['رياضة','كم مدة الشوط الواحد في كرة القدم؟',['30 دقيقة','40 دقيقة','45 دقيقة','50 دقيقة'],2],
+['رياضة','في أي رياضة تُستخدم المضارب والريشة؟',['التنس','الريشة الطائرة','الاسكواش','الجولف'],1],
+['رياضة','كم حلقة في شعار الألعاب الأولمبية؟',['أربع','خمس','ست','سبع'],1],
+['رياضة','ما الدولة صاحبة منتخب السامبا؟',['الأرجنتين','إسبانيا','البرازيل','ألمانيا'],2]
+];
+let questions=[],index=0,score=0,coins=Number(localStorage.gcCoins||0),answered=false;
+const $=id=>document.getElementById(id);
+function updateCoins(){$('coins').textContent=coins}
+function start(cat){
+ let pool=cat==='مختلط'?bank.slice():bank.filter(q=>q[0]===cat);
+ pool.sort(()=>Math.random()-.5);questions=pool.slice(0,10);index=0;score=0;
+ $('home').classList.add('hidden');$('result').classList.add('hidden');$('game').classList.remove('hidden');$('categoryLabel').textContent='فئة: '+cat;showQuestion();
+}
+function showQuestion(){
+ answered=false;let q=questions[index];$('number').textContent=index+1;$('bar').style.width=(index/questions.length*100)+'%';$('question').textContent=q[1];$('feedback').textContent='';$('next').classList.add('hidden');$('answers').innerHTML='';
+ q[2].forEach((a,i)=>{let b=document.createElement('button');b.className='answer';b.textContent=(i+1)+'. '+a;b.onclick=()=>choose(i);$('answers').appendChild(b)});
+}
+function choose(i){
+ if(answered)return;answered=true;let q=questions[index],buttons=[...$('answers').children];
+ buttons.forEach((b,n)=>{b.disabled=true;if(n===q[3])b.classList.add('correct');if(n===i&&i!==q[3])b.classList.add('wrong')});
+ if(i===q[3]){score+=10;coins++;localStorage.gcCoins=coins;updateCoins();$('feedback').innerHTML='<span style="color:var(--green)">إجابة صحيحة! +10 نقاط 🪙</span>'}
+ else $('feedback').innerHTML='<span style="color:var(--red)">إجابة غير صحيحة. حاول في السؤال القادم!</span>';
+ $('next').textContent=index===questions.length-1?'عرض النتيجة':'السؤال التالي ←';$('next').classList.remove('hidden');
+}
+function nextQuestion(){index++;if(index<questions.length)showQuestion();else finish()}
+function finish(){$('game').classList.add('hidden');$('result').classList.remove('hidden');$('finalScore').textContent=score;$('bar').style.width='100%';$('resultText').textContent=score>=80?'ممتاز! أداء العباقرة 👑':score>=50?'أداء جيد! تقدر تحقق نتيجة أعلى.':'بداية كويسة، جرّب تاني وحسّن نتيجتك!'}
+function goHome(){$('game').classList.add('hidden');$('result').classList.add('hidden');$('home').classList.remove('hidden')}
+updateCoins();
+</script>
+</body></html>
